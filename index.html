@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Move Check</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="pieces.css">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header><button id="back" hidden>‹</button><h1>Move Check</h1><button id="flip" hidden>Flip</button></header>
+
+<main id="home">
+  <label for="user">Your Chess.com username</label>
+  <div class="row userrow"><input id="user" type="text" placeholder="username" autocapitalize="off" autocomplete="off" spellcheck="false"><button id="load">Get games</button></div>
+  <p id="ccErr" role="alert" class="note"></p>
+  <div id="games"></div>
+  <button id="more" hidden>Show older games</button>
+  <label for="pgn">Paste your game (PGN or a list of moves)</label>
+  <textarea id="pgn" rows="7" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ..." autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+  <div class="row">
+    <label class="btn" for="file">Open PGN file</label><input type="file" id="file" hidden>
+    <button id="enter">Enter on board</button>
+  </div>
+  <div class="row">
+    <button id="sample">Try a sample</button>
+    <button id="clear">Clear</button>
+  </div>
+  <label for="depth">Analysis strength</label>
+  <select id="depth">
+    <option value="10,800">Quick</option>
+    <option value="14,2500" selected>Normal</option>
+    <option value="18,8000">Deep (slow)</option>
+  </select>
+  <p id="err" role="alert"></p>
+  <button id="go" class="primary">Analyze game</button>
+  <p class="note">Analysis works offline; only loading Chess.com games needs internet. Uses the Stockfish engine. Ratings are this app's own and can differ from Chess.com.</p>
+</main>
+
+<main id="input" hidden>
+  <div class="board" id="inBoard"></div>
+  <p id="inStatus"></p>
+  <p id="inMoves" class="note"></p>
+  <div class="row"><button id="undo">Undo</button><button id="inFlip">Flip</button><button id="done" class="primary">Done</button></div>
+</main>
+
+<main id="progress" hidden>
+  <p id="pText">Starting engine…</p>
+  <progress id="bar" max="1" value="0"></progress>
+  <button id="cancel">Cancel</button>
+</main>
+
+<main id="result" hidden>
+  <section id="report">
+    <canvas id="graph" aria-label="Evaluation graph"></canvas>
+    <div class="players">
+      <div class="card"><span id="wName"></span><b id="wAcc" class="white"></b></div>
+      <div class="mid">Accuracy</div>
+      <div class="card"><span id="bName"></span><b id="bAcc" class="black"></b></div>
+    </div>
+    <p id="opening" class="note"></p>
+    <table id="counts"></table>
+    <div class="sticky"><button id="startReview" class="primary">Start Review</button></div>
+  </section>
+  <section id="review" hidden>
+    <div class="pbar" id="topBar"></div>
+    <div class="boardwrap"><div class="evalbar"><i id="evalFill"></i><em id="evalNum"></em></div><div class="board" id="board"></div></div>
+    <div class="pbar" id="botBar"></div>
+    <div id="coach">
+      <div id="comment" aria-live="polite"></div>
+      <div class="row acts"><button id="tryMoves">✋ Try moves</button><button id="showPlayed">▶ What happens next</button></div>
+    </div>
+    <div id="list"></div>
+    <nav>
+      <button id="toReport"><i>▤</i>Report</button>
+      <button id="showBest"><i>★</i>Best</button>
+      <button id="retry"><i>↻</i>Retry</button>
+      <button id="prev"><i>◀</i>Back</button>
+      <button id="next" class="primary"><i>▶</i>Next</button>
+    </nav>
+  </section>
+</main>
+
+<div id="promo" hidden><div></div></div>
+<script type="module" src="app.js"></script>
+</body></html>
