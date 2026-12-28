@@ -1,4 +1,5 @@
 import {Chess} from './chess.js';
+import {snap,moved} from './extras.js';
 import BOOK from './book.js';
 import {parseGame,classify,gameAccuracy,CLASSES} from './analysis.js';
 import {Engine} from './engine.js';
@@ -32,6 +33,7 @@ $('back').onclick=()=>window.goBack();
 /* ---------- board ---------- */
 function drawBoard(el,fen,{flip=false,last,badge,arrow,sel,dots=[],tap}={}){
   const g=new Chess(fen), files='abcdefgh';
+  const before=snap(el);
   el.innerHTML='';
   const pos=sq=>{let x=files.indexOf(sq[0]),y=8-+sq[1];return flip?[7-x,7-y]:[x,y];};
   for(let y=0;y<8;y++)for(let x=0;x<8;x++){
@@ -53,6 +55,7 @@ function drawBoard(el,fen,{flip=false,last,badge,arrow,sel,dots=[],tap}={}){
     const [a,b]=[arrow.slice(0,2),arrow.slice(2,4)].map(s=>pos(s).map(v=>v+.5));
     el.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 8 8"><defs><marker id="h" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker></defs><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#15803d" stroke-width=".18" opacity=".8" marker-end="url(#h)"/></svg>`);
   }
+  moved(el,before,g);
 }
 
 /* ---------- enter moves on the board ---------- */
