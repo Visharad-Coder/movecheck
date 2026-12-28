@@ -167,6 +167,7 @@ function showResult(){
   ms.forEach((m,i)=>{
     if(m.color==='w'||i===0)list.insertAdjacentHTML('beforeend',`<span class="no">${startNo+Math.floor((i+(blackFirst?1:0))/2)}.${m.color==='b'?'..':''}</span>`);
     const b=document.createElement('button');
+    if(i===0&&blackFirst)b.style.gridColumn=3;
     b.innerHTML=`${tag(m.cls)}<span></span>`;
     b.children[1].textContent=m.san;b.dataset.ply=i+1;
     b.onclick=()=>go(i+1);
@@ -177,7 +178,7 @@ function showResult(){
 function showReport(){
   stopSim();quiz=null;ex=null;
   $('review').hidden=true;$('report').hidden=false;$('flip').hidden=true;
-  document.querySelector('h1').textContent='Game Review';
+  document.querySelector('h1').textContent='Move Review';
   window.scrollTo(0,0);drawGraph();
 }
 function showReview(n){
@@ -447,7 +448,10 @@ $('showBest').onclick=()=>{if(ex){ex.hint=true;drawExplore();}else startSim('bes
 /* ---------- chess.com games ---------- */
 // Chess.com's public data API can be called straight from the browser.
 async function cc(path){
-  let r; try{r=await fetch('https://api.chess.com/pub/'+path);}catch(e){throw new Error('No connection. Check your internet and try again.');}
+  let r; try{const url='https://api.chess.com/pub/'+path;
+    // Ask for a fresh copy every time, not one saved by the browser or a server on the way.
+    r=await fetch(url+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok&&r.status!==429)r=await fetch(url,{cache:'no-store'});}catch(e){throw new Error('No connection. Check your internet and try again.');}
   if(r.status===404)throw new Error('No Chess.com player with that username.');
   if(r.status===429)throw new Error('Chess.com is busy. Wait a minute and try again.');
   if(!r.ok)throw new Error(r.status===503?'No connection. Check your internet and try again.':'Chess.com could not send the games. Try again later.');
@@ -479,7 +483,7 @@ async function nextPage(){
     if(me!==loadId)return;
     if(!queue.length&&failed)throw failed;
     queue.splice(0,15).forEach(addGame);
-    $('ccErr').textContent=$('games').children.length?'Tap a game to analyze it.':'No finished games found for this player.';
+    $('ccErr').textContent=$('games').children.length?'Tap a game to analyze it. A game you just played may not be listed yet: paste its PGN to analyze it now.':'No finished games found for this player.';
     $('more').hidden=!queue.length&&!months.length;
   }catch(e){if(me===loadId)$('ccErr').textContent=e.message;}
   finally{$('more').disabled=false;}
